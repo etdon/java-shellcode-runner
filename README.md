@@ -14,7 +14,7 @@
 
 ## 🔰 Introduction
 
-Basic shellcode runner based on the [winj](https://github.com/etdon/winj) library. You can either provide no parameters to run the default shellcode which will open calc.exe or provide your own shellcode as the first argument: `java -jar ... "\xC3"`.
+Basic shellcode runner based on the [winj](https://github.com/etdon/winj) library. You can either provide no parameters to run the default shellcode which will open `calc.exe` or provide your own shellcode as the first argument: `java -jar ... "\xC3"`.
 
 ## 🚀 Getting Started
 
