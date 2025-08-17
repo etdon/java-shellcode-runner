@@ -34,7 +34,7 @@ Basic shellcode runner based on the [winj](https://github.com/etdon/winj) librar
 <dependency>
     <groupId>com.etdon</groupId>
     <artifactId>java-shellcode-runner</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.1-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -47,7 +47,7 @@ maven {
 
 ```groovy
 dependencies {
-    implementation 'com.etdon:java-shellcode-runner:1.0.0-SNAPSHOT'
+    implementation 'com.etdon:java-shellcode-runner:1.0.1-SNAPSHOT'
 }
 ```
 

@@ -6,7 +6,7 @@
 
     <groupId>com.etdon</groupId>
     <artifactId>java-shellcode-runner</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>1.0.1-SNAPSHOT</version>
 
     <properties>
         <targetVersion>22</targetVersion>

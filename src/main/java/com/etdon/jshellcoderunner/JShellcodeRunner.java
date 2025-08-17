@@ -6,12 +6,18 @@ import com.etdon.jbinder.function.NativeCaller;
 import com.etdon.winj.common.NativeContext;
 import com.etdon.winj.constant.Library;
 import com.etdon.winj.facade.WindowsAPI;
-import com.etdon.winj.facade.hack.execute.Shellcode;
 import com.etdon.winj.facade.hack.execute.ShellcodeHelper;
 import com.etdon.winj.facade.hack.execute.ShellcodeRunner;
+import com.etdon.winj.facade.op.Shellcode;
+import com.etdon.winj.facade.op.register.Register64;
+import com.etdon.winj.marshal.tstring.StringMarshal;
+import com.etdon.winj.marshal.tstring.StringMarshalContext;
+import com.etdon.winj.marshal.tstring.XorStringMarshalStrategy;
 
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.Optional;
 
 public class JShellcodeRunner {
@@ -53,23 +59,27 @@ public class JShellcodeRunner {
             shellcodeRunner.execute(runnerPointer,
                     Optional.ofNullable(shellcode).orElse(
                             Shellcode.builder()
-                                    .instructions(0x48, 0x31, 0xC9) // xor rcx,rcx
-                                    .instructions(0x48, 0xF7, 0xE1) // mul rcx
-                                    .instruction(0x50) // push rax
-                                    .instructions(0x48, 0xB8) // movabs rax,
-                                    .stringXOR("calc.exe", 0xFF) // val
-                                    .instructions(0x48, 0xF7, 0xD0) // not rax
-                                    .instruction(0x50) // push rax
-                                    .instructions(0x48, 0x89, 0xE1) // mov rcx,rsp
-                                    .instructions(0x48, 0xFF, 0xC2) // inc rdx
-                                    .instructions(0x49, 0xBC) // movabs r12,
-                                    .address(shellcodeHelper.getFunctionAddress(Library.KERNEL_32, "WinExec")) // val
-                                    .instructions(0x48, 0x83, 0xEC, 0x20) // sub rsp,0x20
-                                    .instructions(0x41, 0xFF, 0xD4) // call r12
-                                    .instructions(0x48, 0x31, 0xC9) // xor rcx,rcx
-                                    .instructions(0x49, 0xBD) // movabs r13,
-                                    .address(shellcodeHelper.getFunctionAddress(Library.KERNEL_32, "ExitProcess")) // val
-                                    .instructions(0x41, 0xFF, 0xD5) // cal r13
+                                    .xor(Register64.RCX.addressor(), Register64.RCX)
+                                    .mul(Register64.RCX.addressor())
+                                    .push(Register64.RAX)
+                                    .mov(Register64.RAX,
+                                            ByteBuffer.wrap(
+                                                    StringMarshal.getInstance().marshal("calc.exe",
+                                                            StringMarshalContext.builder()
+                                                                    .strategy(XorStringMarshalStrategy.withKey(0xFF))
+                                                                    .build()
+                                                    )
+                                            ).order(ByteOrder.LITTLE_ENDIAN).getLong())
+                                    .not(Register64.RAX.addressor())
+                                    .push(Register64.RAX)
+                                    .mov(Register64.RCX.addressor(), Register64.RSP)
+                                    .inc(Register64.RDX.addressor())
+                                    .mov(Register64.R12, shellcodeHelper.getFunctionAddress(Library.KERNEL_32, "WinExec"))
+                                    .sub(Register64.RSP.addressor(), (byte) 0x20)
+                                    .call(Register64.R12.addressor())
+                                    .xor(Register64.RCX.addressor(), Register64.RCX)
+                                    .mov(Register64.R13, shellcodeHelper.getFunctionAddress(Library.KERNEL_32, "ExitProcess"))
+                                    .call(Register64.R13.addressor())
                                     .build()
                                     .export()
                     ));
